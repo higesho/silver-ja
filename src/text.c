@@ -1,4 +1,4 @@
-/* 訳文。SILVER_JP\text.tsv（UTF-8、1 行 = ファイル・行の名前・英文・訳）で .eng の本文を差し替える */
+/* 訳文。SILVER_JP\text.tsv（UTF-8、1 行 = ファイル・行の名前・英文の照合番号・訳）で .eng の本文を差し替える */
 #include "silverjp.h"
 #include <stdlib.h>
 #include <string.h>
@@ -44,7 +44,7 @@ int text_init(void)
         { char *t2 = strchr(f[3], '\t'); if (t2) *t2 = 0; }
         if (!(t = encode(f[3]))) continue;
         if (!strncmp(f[0], "@movie/", 7)) { movie_add(f[0] + 7, f[1], t); continue; }
-        unesc(f[2]); x = ht((uint8_t *)f[2]);
+        if (f[2][0] == '#' && strlen(f[2]) == 9) x = strtoul(f[2] + 1, 0, 16); else { unesc(f[2]); x = ht((uint8_t *)f[2]); }   /* #16 進 8 桁 = 英文の照合番号 */
         h = hs(2166136261u, f[0], (int)strlen(f[0])); h = hs(h ^ 9, f[1], (int)strlen(f[1]));
         if (!strcmp(f[0], "@ui")) { put(g_b, x ^ UIKEY, x, t); continue; }
         put(g_a, h, x, t); put(g_b, x, x, t); c++;
